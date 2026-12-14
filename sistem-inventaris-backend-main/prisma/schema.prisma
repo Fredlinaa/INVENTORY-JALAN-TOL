@@ -1,0 +1,64 @@
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Rambu {
+  id              String    @id @default(cuid())
+  name            String    @db.VarChar(255)
+  description     String?   @db.Text
+  location        String    @db.VarChar(255)
+  direction       String    @db.VarChar(50)
+  signType        String?   @db.VarChar(50)
+  condition       Condition @default(Unknown)
+  quantity        Int
+  classification  String?   @db.VarChar(100)
+  inventoryType   String    @default("point")
+  startLatitude   Float
+  startLongitude  Float
+  endLatitude     Float?
+  endLongitude    Float?
+  lengthMeters    Float?
+  installedDate   DateTime? @map("installed_date")
+  lastMaintenance DateTime? @map("last_maintenance_date")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([name])
+  @@index([location])
+  @@index([direction])
+  @@index([signType])
+  @@map("rambu")
+}
+
+model User {
+  id          String   @id @default(cuid())
+  email       String   @unique
+  password    String
+  name        String
+  role        UserRole @default(Teknisi)
+  phoneNumber String?  @db.VarChar(20)
+  division    String?  @db.VarChar(100)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([email])
+  @@index([role])
+}
+
+enum Condition {
+  Baik
+  Rusak
+  Perlu_Perbaikan
+  Unknown
+}
+
+enum UserRole {
+  Admin
+  Teknisi
+}
